@@ -245,7 +245,9 @@ class WorkflowDefinition extends Model
      */
     public function draft(): void
     {
-        $this->changeStatusTo(WorkflowStatus::DRAFT);
+        if($this->getRelatedObjects()->isEmpty())
+        { $this->changeStatusTo(WorkflowStatus::DRAFT); }
+        
     }
 
     /**
@@ -335,15 +337,6 @@ class WorkflowDefinition extends Model
         return $this->getDefinitionData()->transitions
             ->filter(fn (TransitionDefinition $transition): bool => $transition->from === $placeName)
             ->values();
-    }
-
-    /**
-     * Lista todos os objetos de workflow que estão associados a esta definição.
-     * @return Collection<int, WorkflowObject>
-     */
-    public function listObjects()
-    {
-        return WorkflowObject::where('workflow_definition_id', $this->id)->get();
     }
 
 
